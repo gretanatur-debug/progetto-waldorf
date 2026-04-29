@@ -129,6 +129,11 @@ export default function ColoringCanvas({ scene, outlineSvgUrl }) {
   const [future, setFuture] = useState([]);
   const [savingState, setSavingState] = useState("idle"); // idle | saving | saved
   const [childName, setChildName] = useState("");
+  const [season, setSeason] = useState(scene.default_season || "spring");
+
+  useEffect(() => {
+    setSeason(scene.default_season || "spring");
+  }, [scene.id, scene.default_season]);
 
   const W = 800;
   const H = 600;
@@ -262,6 +267,7 @@ export default function ColoringCanvas({ scene, outlineSvgUrl }) {
         scene_id: scene.id,
         child_name: childName,
         image_data: dataUrl,
+        season,
       });
       setSavingState("saved");
       window.dispatchEvent(new CustomEvent("waldorf:gallery-changed"));
@@ -406,6 +412,28 @@ export default function ColoringCanvas({ scene, outlineSvgUrl }) {
             data-testid="child-name-input"
             className="flex-1 bg-white rounded-full px-5 py-2.5 border border-[#E6D8C8] font-nunito text-[#5C4F44] placeholder-[#B5A696] outline-none focus:ring-2 focus:ring-[#F5CB5C]"
           />
+          <div className="flex items-center gap-2 bg-white rounded-full border border-[#E6D8C8] px-2 py-1" data-testid="season-picker">
+            {[
+              { v: "spring", emoji: "✿" },
+              { v: "summer", emoji: "☀" },
+              { v: "autumn", emoji: "✦" },
+              { v: "winter", emoji: "❄" },
+            ].map((it) => (
+              <button
+                key={it.v}
+                onClick={() => setSeason(it.v)}
+                data-testid={`season-${it.v}`}
+                title={t(it.v)}
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-base font-nunito font-bold transition-all duration-300 ${
+                  season === it.v
+                    ? "bg-[#F5CB5C] text-[#4A3F35] scale-110"
+                    : "text-[#8A7969] hover:bg-[#F4ECE1]"
+                }`}
+              >
+                {it.emoji}
+              </button>
+            ))}
+          </div>
           <button
             onClick={handleSave}
             disabled={savingState === "saving"}

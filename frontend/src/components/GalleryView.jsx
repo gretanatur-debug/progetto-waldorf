@@ -92,6 +92,21 @@ export default function GalleryView({ onBack }) {
                         {t("by")} {it.child_name}
                       </p>
                     )}
+                    {it.season && (
+                      <p
+                        data-testid={`gallery-season-${it.id}`}
+                        className="font-nunito text-xs uppercase tracking-[0.18em] text-[#927A68] mt-1"
+                      >
+                        {it.season === "spring"
+                          ? "✿ "
+                          : it.season === "summer"
+                          ? "☀ "
+                          : it.season === "autumn"
+                          ? "✦ "
+                          : "❄ "}
+                        {t(it.season)}
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={() => handleDelete(it.id)}

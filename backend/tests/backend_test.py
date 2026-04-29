@@ -48,8 +48,18 @@ class TestScenes:
         assert isinstance(data, list)
         assert len(data) == 12
         first = data[0]
-        for k in ("id", "order", "title_it", "title_en", "poem_it", "poem_en", "has_watercolor"):
+        for k in ("id", "order", "title_it", "title_en", "poem_it", "poem_en", "has_watercolor", "default_season"):
             assert k in first, f"missing key {k}"
+        # default_season validity for every scene
+        valid = {"spring", "summer", "autumn", "winter"}
+        for s in data:
+            assert s["default_season"] in valid, f"{s['id']} has invalid default_season {s['default_season']}"
+        # spot check expected mapping
+        mapping = {s["id"]: s["default_season"] for s in data}
+        assert mapping["01-sun-sea"] == "summer"
+        assert mapping["07-snow"] == "winter"
+        assert mapping["03-rain"] == "autumn"
+        assert mapping["02-clouds"] == "spring"
         # ordering preserved 1..12
         orders = [s["order"] for s in data]
         assert orders == sorted(orders)
@@ -171,6 +181,110 @@ class TestPDF:
         assert "ciclo-acqua-libretto.pdf" in cd
         assert r.content[:4] == b"%PDF"
         assert len(r.content) > 1000
+
+
+# --- Seasonal Diary ---
+class TestSeasonalDiary:
+    created_ids = []
+
+    def test_create_artwork_with_valid_season(self, session):
+        for season in ("spring", "summer", "autumn", "winter"):
+            r = session.post(
+                f"{API}/gallery",
+                json={
+                    "scene_id": "01-sun-sea",
+                    "child_name": f"TEST_{season}",
+                    "image_data": PNG_1x1,
+                    "season": season,
+                },
+            )
+            assert r.status_code == 200, r.text
+            data = r.json()
+            assert data["season"] == season
+            TestSeasonalDiary.created_ids.append(data["id"])
+
+    def test_create_artwork_invalid_season_nullified(self, session):
+        r = session.post(
+            f"{API}/gallery",
+            json={
+                "scene_id": "01-sun-sea",
+                "child_name": "TEST_invalid_season",
+                "image_data": PNG_1x1,
+                "season": "xyz",
+            },
+        )
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert data["season"] is None
+        TestSeasonalDiary.created_ids.append(data["id"])
+
+    def test_create_artwork_no_season_is_null(self, session):
+        r = session.post(
+            f"{API}/gallery",
+            json={
+                "scene_id": "01-sun-sea",
+                "child_name": "TEST_no_season",
+                "image_data": PNG_1x1,
+            },
+        )
+        assert r.status_code == 200, r.text
+        assert r.json()["season"] is None
+        TestSeasonalDiary.created_ids.append(r.json()["id"])
+
+    def test_seasonal_diary_groups_structure(self, session):
+        r = session.get(f"{API}/seasonal-diary")
+        assert r.status_code == 200
+        groups = r.json()
+        assert isinstance(groups, list)
+        assert len(groups) == 4
+        seasons = [g["season"] for g in groups]
+        assert seasons == ["spring", "summer", "autumn", "winter"]
+        labels_it = {g["season"]: g["label_it"] for g in groups}
+        labels_en = {g["season"]: g["label_en"] for g in groups}
+        assert labels_it == {"spring": "Primavera", "summer": "Estate", "autumn": "Autunno", "winter": "Inverno"}
+        assert labels_en == {"spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter"}
+        for g in groups:
+            assert isinstance(g["items"], list)
+
+    def test_seasonal_diary_items_in_correct_group(self, session):
+        r = session.get(f"{API}/seasonal-diary")
+        assert r.status_code == 200
+        groups = {g["season"]: g["items"] for g in r.json()}
+        # Find our TEST_winter created item must appear under winter only
+        winter_ids = [it["id"] for it in groups["winter"]]
+        # find the winter id we created
+        winter_created = None
+        for cid in TestSeasonalDiary.created_ids:
+            for it in groups["winter"]:
+                if it["id"] == cid and it.get("child_name") == "TEST_winter":
+                    winter_created = cid
+        assert winter_created is not None, f"TEST_winter not found in winter group; ids={winter_ids}"
+        # Must NOT appear in other groups
+        for s in ("spring", "summer", "autumn"):
+            other_ids = [it["id"] for it in groups[s]]
+            assert winter_created not in other_ids
+
+    def test_seasonal_diary_pdf_it(self, session):
+        r = session.get(f"{API}/seasonal-diary/pdf", params={"lang": "it"}, timeout=120)
+        assert r.status_code == 200, r.text[:300]
+        assert "application/pdf" in r.headers.get("content-type", "")
+        cd = r.headers.get("content-disposition", "")
+        assert "diario-stagionale.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+        assert len(r.content) > 1000
+
+    def test_seasonal_diary_pdf_en(self, session):
+        r = session.get(f"{API}/seasonal-diary/pdf", params={"lang": "en"}, timeout=120)
+        assert r.status_code == 200, r.text[:300]
+        assert "application/pdf" in r.headers.get("content-type", "")
+        cd = r.headers.get("content-disposition", "")
+        assert "seasonal-diary.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+
+    def test_cleanup(self, session):
+        for cid in TestSeasonalDiary.created_ids:
+            session.delete(f"{API}/gallery/{cid}")
+
 
     def test_pdf_english(self, session):
         r = session.get(f"{API}/pdf", params={"lang": "en"}, timeout=120)

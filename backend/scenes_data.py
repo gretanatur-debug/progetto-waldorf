@@ -121,3 +121,30 @@ def get_scene(scene_id: str):
         if s["id"] == scene_id:
             return s
     return None
+
+
+# Stagione predefinita (suggerimento) per ciascuna scena.
+# Le stagioni valide sono: spring | summer | autumn | winter
+DEFAULT_SEASON = {
+    "01-sun-sea": "summer",
+    "02-clouds":  "spring",
+    "03-rain":    "autumn",
+    "04-brook":   "spring",
+    "05-river":   "summer",
+    "06-pond":    "summer",
+    "07-snow":    "winter",
+    "08-dew":     "spring",
+    "09-rainbow": "spring",
+    "10-frog":    "summer",
+    "11-fish":    "summer",
+    "12-cycle":   "autumn",
+}
+
+VALID_SEASONS = ["spring", "summer", "autumn", "winter"]
+
+SEASON_LABEL = {
+    "spring": {"it": "Primavera", "en": "Spring"},
+    "summer": {"it": "Estate",    "en": "Summer"},
+    "autumn": {"it": "Autunno",   "en": "Autumn"},
+    "winter": {"it": "Inverno",   "en": "Winter"},
+}

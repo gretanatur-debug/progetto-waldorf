@@ -2,9 +2,9 @@ import React from "react";
 import { useI18n } from "../i18n";
 import LanguageToggle from "./LanguageToggle";
 import { pdfUrl } from "../api";
-import { BookOpen, Image as ImageIcon, Download, Heart } from "lucide-react";
+import { BookOpen, Image as ImageIcon, Download, Heart, Sparkles } from "lucide-react";
 
-export default function CoverPage({ onStart, onGallery, sceneCount }) {
+export default function CoverPage({ onStart, onGallery, onDiary, sceneCount }) {
   const { t, lang } = useI18n();
 
   return (
@@ -85,6 +85,14 @@ export default function CoverPage({ onStart, onGallery, sceneCount }) {
             >
               <Heart size={20} />
               {t("galleryView")}
+            </button>
+            <button
+              onClick={onDiary}
+              data-testid="cover-diary-btn"
+              className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F4ECE1] text-[#4A3F35] font-nunito font-bold text-lg border border-[#E6D8C8] transition-all duration-300 hover:scale-[1.02]"
+            >
+              <Sparkles size={20} />
+              {t("seasonalDiary")}
             </button>
             <a
               href={pdfUrl(lang)}

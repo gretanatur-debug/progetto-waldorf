@@ -2,9 +2,9 @@ import React from "react";
 import { useI18n } from "../i18n";
 import LanguageToggle from "./LanguageToggle";
 import { outlineUrl, pdfUrl } from "../api";
-import { ArrowLeft, Heart, Download } from "lucide-react";
+import { ArrowLeft, Heart, Download, Sparkles } from "lucide-react";
 
-export default function SceneList({ scenes, onPick, onBack, onGallery }) {
+export default function SceneList({ scenes, onPick, onBack, onGallery, onDiary }) {
   const { t, lang, titleOf } = useI18n();
 
   return (
@@ -32,6 +32,13 @@ export default function SceneList({ scenes, onPick, onBack, onGallery }) {
             className="flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#F4ECE1] text-[#4A3F35] font-nunito font-semibold text-sm border border-[#E6D8C8] transition"
           >
             <Heart size={16} /> {t("gallery")}
+          </button>
+          <button
+            onClick={onDiary}
+            data-testid="header-diary-btn"
+            className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#F4ECE1] text-[#4A3F35] font-nunito font-semibold text-sm border border-[#E6D8C8] transition"
+          >
+            <Sparkles size={16} /> {t("seasonalDiary")}
           </button>
           <LanguageToggle />
         </div>

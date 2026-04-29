@@ -6,6 +6,7 @@ import CoverPage from "./components/CoverPage";
 import SceneList from "./components/SceneList";
 import ColoringView from "./components/ColoringView";
 import GalleryView from "./components/GalleryView";
+import SeasonalDiaryView from "./components/SeasonalDiaryView";
 
 function AppInner() {
   const [view, setView] = useState("cover"); // cover | scenes | coloring | gallery
@@ -30,6 +31,7 @@ function AppInner() {
         sceneCount={scenes.length || 12}
         onStart={() => setView("scenes")}
         onGallery={() => setView("gallery")}
+        onDiary={() => setView("diary")}
       />
     );
   }
@@ -40,6 +42,7 @@ function AppInner() {
         onPick={goColoring}
         onBack={() => setView("cover")}
         onGallery={() => setView("gallery")}
+        onDiary={() => setView("diary")}
       />
     );
   }
@@ -54,7 +57,10 @@ function AppInner() {
     );
   }
   if (view === "gallery") {
-    return <GalleryView onBack={() => setView("cover")} />;
+    return <GalleryView onBack={() => setView("cover")} onDiary={() => setView("diary")} />;
+  }
+  if (view === "diary") {
+    return <SeasonalDiaryView onBack={() => setView("cover")} />;
   }
   return null;
 }

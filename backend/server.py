@@ -14,7 +14,7 @@ from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
-from scenes_data import SCENES, get_scene
+from scenes_data import SCENES, get_scene, DEFAULT_SEASON, VALID_SEASONS, SEASON_LABEL
 from scene_outlines import get_outline_svg
 
 ROOT_DIR = Path(__file__).parent
@@ -48,12 +48,14 @@ class SceneOut(BaseModel):
     poem_it: str
     poem_en: str
     has_watercolor: bool
+    default_season: str
 
 
 class GalleryItemCreate(BaseModel):
     scene_id: str
     child_name: str = Field(default="", max_length=40)
     image_data: str  # base64 PNG
+    season: Optional[str] = None  # spring|summer|autumn|winter|None
 
 
 class GalleryItem(BaseModel):
@@ -65,6 +67,7 @@ class GalleryItem(BaseModel):
     child_name: str
     image_data: str
     created_at: str
+    season: Optional[str] = None
 
 
 # =============== Routes ===============
@@ -86,6 +89,7 @@ async def list_scenes():
             poem_it=s["poem_it"],
             poem_en=s["poem_en"],
             has_watercolor=wc_path.exists(),
+            default_season=DEFAULT_SEASON.get(s["id"], "spring"),
         ))
     return out
 
@@ -162,6 +166,8 @@ async def save_artwork(item: GalleryItemCreate):
     if not item.image_data or len(item.image_data) < 50:
         raise HTTPException(status_code=400, detail="Invalid image data")
 
+    season = item.season if item.season in VALID_SEASONS else None
+
     doc = {
         "id": str(uuid.uuid4()),
         "scene_id": item.scene_id,
@@ -170,6 +176,7 @@ async def save_artwork(item: GalleryItemCreate):
         "child_name": item.child_name.strip()[:40],
         "image_data": item.image_data,
         "created_at": datetime.now(timezone.utc).isoformat(),
+        "season": season,
     }
     await db.gallery.insert_one(doc)
     doc.pop("_id", None)
@@ -188,6 +195,160 @@ async def delete_artwork(item_id: str):
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Not found")
     return {"deleted": True}
+
+
+# =============== Seasonal Diary ===============
+class SeasonGroup(BaseModel):
+    season: str
+    label_it: str
+    label_en: str
+    items: List[GalleryItem]
+
+
+@api_router.get("/seasonal-diary", response_model=List[SeasonGroup])
+async def seasonal_diary():
+    items = await db.gallery.find({}, {"_id": 0}).sort("created_at", 1).to_list(500)
+    groups = {s: [] for s in VALID_SEASONS}
+    for it in items:
+        s = it.get("season")
+        if s in groups:
+            groups[s].append(GalleryItem(**it))
+    return [
+        SeasonGroup(
+            season=s,
+            label_it=SEASON_LABEL[s]["it"],
+            label_en=SEASON_LABEL[s]["en"],
+            items=groups[s],
+        )
+        for s in VALID_SEASONS
+    ]
+
+
+def _build_diary_pdf(items_by_season: dict, lang: str) -> bytes:
+    """Genera il PDF ricordo annuale con i disegni dei bambini, raggruppati per stagione."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas as pdfcanvas
+    from reportlab.lib.colors import HexColor
+    from reportlab.lib.utils import ImageReader
+
+    buf = io.BytesIO()
+    c = pdfcanvas.Canvas(buf, pagesize=A4)
+    page_w, page_h = A4
+
+    # Cover
+    c.setFillColor(HexColor("#FDFBF7"))
+    c.rect(0, 0, page_w, page_h, fill=1, stroke=0)
+    c.setFillColor(HexColor("#4A3F35"))
+    c.setFont("Helvetica-Bold", 26)
+    c.drawCentredString(
+        page_w / 2,
+        page_h - 6 * cm,
+        "Il mio Diario Stagionale" if lang == "it" else "My Seasonal Diary",
+    )
+    c.setFont("Helvetica-Oblique", 13)
+    c.drawCentredString(
+        page_w / 2,
+        page_h - 7.5 * cm,
+        "Un anno con il ciclo dell'acqua" if lang == "it" else "A year with the water cycle",
+    )
+    year = datetime.now(timezone.utc).year
+    c.setFont("Helvetica", 11)
+    c.drawCentredString(page_w / 2, page_h - 9 * cm, str(year))
+    c.showPage()
+
+    season_order = ["spring", "summer", "autumn", "winter"]
+    season_emojis = {"spring": "✿", "summer": "☀", "autumn": "✦", "winter": "❄"}
+
+    for season in season_order:
+        items = items_by_season.get(season, [])
+        # Section title page
+        c.setFillColor(HexColor("#FDFBF7"))
+        c.rect(0, 0, page_w, page_h, fill=1, stroke=0)
+        c.setFillColor(HexColor("#4A3F35"))
+        c.setFont("Helvetica-Bold", 28)
+        title = SEASON_LABEL[season]["it"] if lang == "it" else SEASON_LABEL[season]["en"]
+        c.drawCentredString(page_w / 2, page_h / 2 + 1 * cm, f"{season_emojis[season]} {title}")
+        c.setFont("Helvetica", 12)
+        c.setFillColor(HexColor("#8A7969"))
+        count_label = (
+            f"{len(items)} disegno" if lang == "it" and len(items) == 1
+            else f"{len(items)} disegni" if lang == "it"
+            else f"{len(items)} drawing" if len(items) == 1
+            else f"{len(items)} drawings"
+        )
+        c.drawCentredString(page_w / 2, page_h / 2 - 1 * cm, count_label)
+        c.showPage()
+
+        # Image pages — 2 per page
+        for idx in range(0, len(items), 2):
+            c.setFillColor(HexColor("#FDFBF7"))
+            c.rect(0, 0, page_w, page_h, fill=1, stroke=0)
+            c.setFillColor(HexColor("#4A3F35"))
+            c.setFont("Helvetica-Bold", 14)
+            c.drawString(2 * cm, page_h - 1.8 * cm, f"{title}")
+
+            slots = items[idx:idx + 2]
+            for slot_idx, it in enumerate(slots):
+                # Decode base64 PNG
+                data = it.get("image_data", "")
+                if "," in data:
+                    data = data.split(",", 1)[1]
+                try:
+                    img_bytes = base64.b64decode(data)
+                    img_reader = ImageReader(io.BytesIO(img_bytes))
+                except Exception:
+                    continue
+
+                # Layout: each slot is page_w-4cm wide, ~12cm tall
+                slot_h = 12 * cm
+                slot_w = page_w - 4 * cm
+                top = page_h - 3 * cm - slot_idx * (slot_h + 2 * cm)
+                y = top - slot_h
+                # Soft frame
+                c.setStrokeColor(HexColor("#E6D8C8"))
+                c.setLineWidth(1)
+                c.roundRect(2 * cm, y, slot_w, slot_h, 12, stroke=1, fill=0)
+                c.drawImage(
+                    img_reader,
+                    2 * cm + 6,
+                    y + 1.2 * cm,
+                    width=slot_w - 12,
+                    height=slot_h - 1.8 * cm,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
+                # Caption
+                c.setFont("Helvetica-Oblique", 10)
+                c.setFillColor(HexColor("#5C4F44"))
+                scene_title = it.get("scene_title_it") if lang == "it" else it.get("scene_title_en")
+                child = it.get("child_name") or ""
+                caption = f"{scene_title}" + (f"  ·  {child}" if child else "")
+                c.drawString(2.4 * cm, y + 0.4 * cm, caption)
+
+            c.showPage()
+
+    c.save()
+    return buf.getvalue()
+
+
+@api_router.get("/seasonal-diary/pdf")
+async def seasonal_diary_pdf(lang: str = "it"):
+    if lang not in ("it", "en"):
+        lang = "it"
+    items = await db.gallery.find({}, {"_id": 0}).sort("created_at", 1).to_list(500)
+    grouped = {s: [] for s in VALID_SEASONS}
+    for it in items:
+        s = it.get("season")
+        if s in grouped:
+            grouped[s].append(it)
+    pdf_bytes = await asyncio.to_thread(_build_diary_pdf, grouped, lang)
+    fname = "diario-stagionale.pdf" if lang == "it" else "seasonal-diary.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 # =============== PDF ===============

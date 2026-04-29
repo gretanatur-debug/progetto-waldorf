@@ -16,3 +16,6 @@ export const saveArtwork = (payload) =>
 export const deleteArtwork = (id) =>
   api.delete(`/gallery/${id}`).then((r) => r.data);
 export const pdfUrl = (lang) => `${API}/pdf?lang=${lang}`;
+export const fetchSeasonalDiary = () =>
+  api.get("/seasonal-diary").then((r) => r.data);
+export const diaryPdfUrl = (lang) => `${API}/seasonal-diary/pdf?lang=${lang}`;
