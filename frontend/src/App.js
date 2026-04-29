@@ -1,53 +1,71 @@
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { I18nProvider } from "./i18n";
+import { fetchScenes } from "./api";
+import CoverPage from "./components/CoverPage";
+import SceneList from "./components/SceneList";
+import ColoringView from "./components/ColoringView";
+import GalleryView from "./components/GalleryView";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+function AppInner() {
+  const [view, setView] = useState("cover"); // cover | scenes | coloring | gallery
+  const [scenes, setScenes] = useState([]);
+  const [activeScene, setActiveScene] = useState(null);
 
   useEffect(() => {
-    helloWorldApi();
+    fetchScenes()
+      .then(setScenes)
+      .catch((e) => console.error("fetchScenes failed", e));
   }, []);
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const goColoring = (scene) => {
+    setActiveScene(scene);
+    setView("coloring");
+    window.scrollTo(0, 0);
+  };
+
+  if (view === "cover") {
+    return (
+      <CoverPage
+        sceneCount={scenes.length || 12}
+        onStart={() => setView("scenes")}
+        onGallery={() => setView("gallery")}
+      />
+    );
+  }
+  if (view === "scenes") {
+    return (
+      <SceneList
+        scenes={scenes}
+        onPick={goColoring}
+        onBack={() => setView("cover")}
+        onGallery={() => setView("gallery")}
+      />
+    );
+  }
+  if (view === "coloring" && activeScene) {
+    return (
+      <ColoringView
+        scene={activeScene}
+        scenes={scenes}
+        onBack={() => setView("scenes")}
+        onSwitchScene={goColoring}
+      />
+    );
+  }
+  if (view === "gallery") {
+    return <GalleryView onBack={() => setView("cover")} />;
+  }
+  return null;
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <I18nProvider>
+      <div className="App">
+        <AppInner />
+      </div>
+    </I18nProvider>
   );
 }
 

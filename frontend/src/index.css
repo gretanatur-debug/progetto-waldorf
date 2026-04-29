@@ -1,75 +1,51 @@
+@import url("https://fonts.googleapis.com/css2?family=Merienda:wght@400;700&family=Nunito:wght@400;600;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+html,
+body,
+#root,
+.App {
+    background-color: #fdfbf7;
+}
+
 body {
     margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    color: #4a3f35;
+    font-family: "Nunito", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+::selection {
+    background-color: #f5cb5c;
+    color: #4a3f35;
 }
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        --background: 36 50% 98%;
+        --foreground: 26 18% 22%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 26 18% 22%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-    }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
+        --popover-foreground: 26 18% 22%;
+        --primary: 43 88% 66%;
+        --primary-foreground: 26 18% 22%;
+        --secondary: 36 35% 92%;
+        --secondary-foreground: 26 18% 22%;
+        --muted: 36 35% 92%;
+        --muted-foreground: 26 12% 50%;
+        --accent: 33 60% 80%;
+        --accent-foreground: 26 18% 22%;
+        --destructive: 6 60% 64%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 33 35% 84%;
+        --input: 33 35% 84%;
+        --ring: 43 88% 66%;
+        --radius: 1rem;
     }
 }
 
@@ -77,16 +53,78 @@ code {
     * {
         @apply border-border;
     }
-    body {
-        @apply bg-background text-foreground;
+}
+
+@layer utilities {
+    .font-merienda {
+        font-family: "Merienda", "Nunito", serif;
     }
+    .font-nunito {
+        font-family: "Nunito", system-ui, sans-serif;
+    }
+}
+
+/* Soft watercolor paper texture: subtle layered radial gradients */
+.watercolor-paper {
+    background-image:
+        radial-gradient(
+            circle at 18% 20%,
+            rgba(245, 203, 92, 0.06),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 82% 35%,
+            rgba(169, 197, 232, 0.07),
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 50% 90%,
+            rgba(163, 184, 153, 0.06),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 12% 75%,
+            rgba(217, 138, 108, 0.05),
+            transparent 35%
+        );
+}
+
+/* Smooth fade-in for view transitions */
+.App > div {
+    animation: gentle-fade-in 0.6s ease-out;
+}
+@keyframes gentle-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hide scrollbar but keep scroll */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #e6d8c8 transparent;
+}
+
+/* Buttons get organic focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: none;
+    box-shadow:
+        0 0 0 2px #fdfbf7,
+        0 0 0 4px #f5cb5c;
+    border-radius: 9999px;
 }
 
 @layer base {
     [data-debug-wrapper="true"] {
         display: contents !important;
     }
-
     [data-debug-wrapper="true"] > * {
         margin-left: inherit;
         margin-right: inherit;
