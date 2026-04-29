@@ -1,0 +1,94 @@
+{
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy - Waldorf Inspired)",
+  "typography": {
+    "headings": {
+      "font_family": "Merienda",
+      "weights": ["400", "700"],
+      "usage": "H1, H2, Poems, Story text. Provides a lyrical, handmade fairy-tale aesthetic perfect for Waldorf children's books."
+    },
+    "body": {
+      "font_family": "Nunito",
+      "weights": ["400", "600", "700"],
+      "usage": "UI elements, buttons, navigation, small labels. Soft, rounded, incredibly legible and friendly."
+    },
+    "forbidden_fonts": ["Inter", "Roboto", "Space Grotesk", "Syne"],
+    "scale": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl font-merienda tracking-tight text-[#4A3F35]",
+      "h2": "text-2xl md:text-3xl font-merienda text-[#4A3F35]",
+      "poem": "text-lg md:text-xl lg:text-2xl font-merienda leading-loose text-[#5C4F44] italic",
+      "ui_large": "text-lg font-nunito font-bold text-[#4A3F35]",
+      "ui_base": "text-base font-nunito font-semibold text-[#5C4F44]"
+    }
+  },
+  "color_palette": {
+    "background": {
+      "main": "#FDFBF7",
+      "panel": "#F4ECE1",
+      "poem_panel": "#F9F3EA",
+      "canvas_bg": "#FFFFFF"
+    },
+    "primary": {
+      "default": "#F5CB5C",
+      "hover": "#E5B55A",
+      "description": "Warm Beeswax / Sun Gold - Used for primary actions, CTA buttons."
+    },
+    "secondary": {
+      "default": "#A9C5E8",
+      "hover": "#8EB8E5",
+      "description": "Watercolor Rain / Stream Blue - Used for active states, secondary buttons."
+    },
+    "accent": {
+      "leaf_green": "#A3B899",
+      "terracotta": "#D98A6C",
+      "bark_brown": "#927A68"
+    },
+    "text": {
+      "heading": "#4A3F35",
+      "body": "#5C4F44",
+      "muted": "#8A7969"
+    },
+    "borders": {
+      "subtle": "#E6D8C8",
+      "focus": "#F5CB5C"
+    },
+    "coloring_palette": [
+      "#E5B55A", "#D96C5C", "#8FB8D1", "#A3B899", "#927A68", "#F4ECE1", "#D1A3B8"
+    ]
+  },
+  "layout_and_spacing": {
+    "general": "Airy, gentle spacing. Emphasize breathing room. Avoid rigid, dense tech-like grids.",
+    "container_padding": "p-6 md:p-12",
+    "border_radius": "rounded-2xl md:rounded-3xl",
+    "shadows": "Minimal. Avoid standard CSS drop shadows. Use subtle watercolor-like blurs or entirely flat designs with soft borders: shadow-[0_4px_24px_rgba(74,63,53,0.05)]",
+    "bento_grid": "Not recommended for this app. Use an 'open book' layout. Left panel: Interactive canvas. Right panel: Poem/Story."
+  },
+  "components": {
+    "buttons": "Pill-shaped (rounded-full). Padding px-8 py-3. Soft background colors. On hover, slightly deepen the color. No harsh borders.",
+    "language_toggle": "Organic toggle at the top right. Text-based ('IT / EN') with a soft rounded background indicating the active state.",
+    "coloring_canvas": "The central feature. Must be an HTML5 canvas. Background should be white or extremely pale off-white. Use soft brushes (simulated watercolor/crayon edges).",
+    "toolbar": "Floating or docked beneath the canvas. Contains colors (circular swatches) and tools (Brush, Fill Bucket, Eraser, Undo, Redo, Save).",
+    "poetry_panel": "A soft rounded card (bg-[#F9F3EA]) next to the canvas. Generous padding (p-8). Text centered or elegantly left-aligned.",
+    "gallery": "Grid of rounded rectangular cards (aspect ratio 4:3) with subtle beige borders showing children's saved artwork."
+  },
+  "motion_and_interaction": {
+    "transitions": "Slow, smooth transitions (duration-300 to duration-500).",
+    "hover_effects": "Slight scale-up (scale-[1.02]) for buttons and gallery thumbnails. Color deepens softly.",
+    "page_load": "Fade-in with a very subtle upward drift (y: 10 -> 0)."
+  },
+  "media_and_assets": {
+    "placeholder_images": {
+      "hero_background": "https://images.unsplash.com/photo-1651132137165-a94ca97005ae?crop=entropy&cs=srgb&fm=jpg&w=1080&q=85",
+      "gallery_placeholder_1": "https://images.unsplash.com/photo-1740516367820-05c6ca7a3c5d?crop=entropy&cs=srgb&fm=jpg&w=800&q=85",
+      "gallery_placeholder_2": "https://images.unsplash.com/photo-1763138863371-f39ec1014a27?crop=entropy&cs=srgb&fm=jpg&w=800&q=85",
+      "gallery_placeholder_3": "https://images.unsplash.com/photo-1599797574782-fd636bdb5cd2?crop=entropy&cs=srgb&fm=jpg&w=800&q=85",
+      "watercolor_splashes": "https://images.unsplash.com/photo-1586250093120-f6e78254fd56?crop=entropy&cs=srgb&fm=jpg&w=800&q=85"
+    },
+    "instructions_to_main_agent": "1. Set up Tailwind with Merienda and Nunito fonts. 2. Implement a two-column 'book' layout for the main interface: left column holds the Canvas/Coloring tool, right column holds the Waldorf Poem. 3. The canvas must support basic drawing/filling mechanics. 4. Implement a Gallery section at the bottom for saved artworks. 5. Include PDF download functionality. 6. Make sure all UI text utilizes the IT/EN translation state."
+  },
+  "accessibility": {
+    "contrast": "Ensure soft brown text (#4A3F35) has sufficient contrast against beige/off-white backgrounds.",
+    "focus_states": "Soft golden ring on focus (focus:ring-2 focus:ring-[#F5CB5C] focus:ring-offset-2 focus:ring-offset-[#FDFBF7]).",
+    "test_ids": "Mandatory data-testid attributes on all interactive elements (e.g., data-testid='color-picker-yellow', data-testid='lang-toggle', data-testid='canvas-container')."
+  }
+}
