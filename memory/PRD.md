@@ -31,21 +31,23 @@
 - Download PDF libretto stampabile in IT/EN
 
 ## What's been implemented (2026-01)
-- ✅ Backend FastAPI con 12 endpoint API (scenes, outline, watercolor, generate-watercolor, gallery CRUD, PDF)
-- ✅ 12 scene con SVG outline hand-crafted in stile Waldorf (sole/mare, nuvole, pioggia, ruscello, fiume, stagno, neve, rugiada, arcobaleno, rana, pesce, ciclo)
+- ✅ Backend FastAPI con 14 endpoint API (scenes, outline, watercolor, generate-watercolor, gallery CRUD, PDF, seasonal-diary, seasonal-diary/pdf)
+- ✅ 12 scene con SVG outline hand-crafted in stile Waldorf
 - ✅ Filastrocche Waldorf originali bilingue IT/EN per tutte le scene
 - ✅ Integrazione Gemini Nano Banana via EMERGENT_LLM_KEY (background task, non bloccante)
-- ✅ Cover page con titolo Merienda, palette terra, IT/EN toggle, 3 CTA
+- ✅ Cover page con titolo Merienda, palette terra, IT/EN toggle, 4 CTA (Inizia/Galleria/Diario/PDF)
 - ✅ SceneList con grid responsive di 12 carte e anteprima outline
-- ✅ ColoringView con canvas + palette + tools + poem panel + anteprima acquerello
+- ✅ ColoringView con canvas + palette + tools + poem panel + anteprima acquerello + **selettore stagione**
 - ✅ Canvas: pennello morbido, flood-fill che rispetta gli outline, gomma, 4 size, undo/redo, clear
-- ✅ Save artwork → MongoDB (base64 PNG composto canvas+overlay)
-- ✅ Galleria con miniature, nome bambino, delete
+- ✅ Save artwork → MongoDB (base64 PNG composto canvas+overlay) **con tag stagione**
+- ✅ Galleria con miniature, nome bambino, **badge stagione**, delete
 - ✅ Download PDF stampabile (reportlab+svglib, A4, copertina + 12 pagine outline+filastrocca)
+- ✅ **Diario Stagionale**: 4 carte stagione (Primavera/Estate/Autunno/Inverno) con palette dedicata, conteggio disegni e miniature, link "Scarica il Ricordo" → PDF annuale con tutti i disegni del bambino raggruppati per stagione
+- ✅ Default season hint per ogni scena (es. neve→inverno, sole/mare→estate)
 - ✅ i18n IT/EN con persistenza localStorage
 - ✅ Estetica Waldorf: Merienda + Nunito, palette beeswax/lana/acquerello, NO AI-slop
-- ✅ Backend testing: 16/16 pass (100%)
-- ✅ Frontend testing: 42/42 assertion pass (100%)
+- ✅ Backend testing: 24/24 pass (100%)
+- ✅ Frontend testing: tutte le assertion pass (100%)
 
 ## Backlog (P1/P2)
 - **P1** — Cache-busting su anteprime outline dopo rigenerazione AI
