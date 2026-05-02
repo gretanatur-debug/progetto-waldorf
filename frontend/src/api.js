@@ -21,3 +21,4 @@ export const fetchSeasonalDiary = () =>
 export const diaryPdfUrl = (lang) => `${API}/seasonal-diary/pdf?lang=${lang}`;
 export const kdpInteriorUrl = (lang) => `${API}/kdp/interior?lang=${lang}`;
 export const kdpCoverUrl = (lang) => `${API}/kdp/cover?lang=${lang}`;
+export const kdpSeoPackUrl = () => `${API}/kdp/seo-pack`;

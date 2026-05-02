@@ -1,8 +1,8 @@
 import React from "react";
 import LanguageToggle from "./LanguageToggle";
 import { useI18n } from "../i18n";
-import { kdpInteriorUrl, kdpCoverUrl } from "../api";
-import { ArrowLeft, Download, BookOpen, FileText } from "lucide-react";
+import { kdpInteriorUrl, kdpCoverUrl, kdpSeoPackUrl } from "../api";
+import { ArrowLeft, Download, BookOpen, FileText, Megaphone } from "lucide-react";
 
 export default function KdpPublishView({ onBack }) {
   const { t } = useI18n();
@@ -71,7 +71,7 @@ export default function KdpPublishView({ onBack }) {
           formato 8.5 × 8.5″, bleed 0.125″, 78 pagine, autrice Elaria Cavanna.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-8">
           {FILES.map((f) => (
             <a
               key={f.key}
@@ -104,6 +104,32 @@ export default function KdpPublishView({ onBack }) {
             </a>
           ))}
         </div>
+
+        <a
+          href={kdpSeoPackUrl()}
+          data-testid="kdp-seo-pack-btn"
+          className="group block bg-[#4A3F35] hover:bg-[#3B2E25] rounded-3xl p-6 mb-12 transition-all duration-500 hover:-translate-y-1 shadow-[0_4px_20px_rgba(74,63,53,0.15)]"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#F5CB5C] text-[#4A3F35] flex items-center justify-center">
+                <Megaphone size={20} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-merienda text-xl text-[#FDFBF7]">
+                  Marketing SEO Pack · IT + EN
+                </h3>
+                <p className="font-nunito text-sm text-[#D9CFC2]">
+                  Titolo, sottotitolo, 7 keyword backend, descrizione 4000 char,
+                  bio autrice, prezzi consigliati, piano lancio 30 giorni
+                </p>
+              </div>
+            </div>
+            <div className="w-11 h-11 rounded-full bg-[#F5CB5C] flex items-center justify-center text-[#4A3F35] group-hover:scale-110 transition-all">
+              <Download size={20} />
+            </div>
+          </div>
+        </a>
 
         <section className="bg-[#F4ECE1] border border-[#E6D8C8] rounded-3xl p-7 md:p-9 space-y-5">
           <h2 className="font-merienda text-2xl text-[#4A3F35]">

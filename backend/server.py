@@ -487,10 +487,21 @@ async def kdp_interior(lang: str = "it"):
     )
 
 
+@api_router.get("/kdp/seo-pack")
+async def kdp_seo_pack():
+    """Pacchetto SEO Amazon KDP (titolo, sottotitolo, keyword, descrizione IT+EN)."""
+    path = ROOT_DIR / "static" / "marketing" / "kdp-seo-pack.md"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="SEO pack not found")
+    return Response(
+        content=path.read_bytes(),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="kdp-seo-pack.md"'},
+    )
+
+
 @api_router.get("/kdp/cover")
 async def kdp_cover(lang: str = "it", pages: int = 0):
-    """Cover combinata KDP (fronte+dorso+retro), trim 8.5x8.5\".
-    Se pages=0, calcola automaticamente il page count dall'interior."""
     from kdp_book import build_kdp_cover, kdp_interior_page_count
     if lang not in ("it", "en"):
         lang = "it"
