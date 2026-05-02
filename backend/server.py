@@ -464,6 +464,54 @@ async def download_pdf(lang: str = "it"):
     )
 
 
+# =============== KDP Publishing ===============
+@api_router.get("/kdp/interior")
+async def kdp_interior(lang: str = "it"):
+    """PDF interno KDP-ready 8.5x8.5\" con bleed, da caricare su KDP come 'Interior'."""
+    from kdp_book import build_kdp_interior
+    if lang not in ("it", "en"):
+        lang = "it"
+    try:
+        pdf_bytes = await asyncio.to_thread(build_kdp_interior, lang)
+    except Exception as e:
+        logger.exception("KDP interior build failed")
+        raise HTTPException(status_code=500, detail=f"KDP interior build failed: {e}")
+    fname = (
+        "kdp-ciclo-acqua-interior-IT.pdf" if lang == "it"
+        else "kdp-water-cycle-interior-EN.pdf"
+    )
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+@api_router.get("/kdp/cover")
+async def kdp_cover(lang: str = "it", pages: int = 0):
+    """Cover combinata KDP (fronte+dorso+retro), trim 8.5x8.5\".
+    Se pages=0, calcola automaticamente il page count dall'interior."""
+    from kdp_book import build_kdp_cover, kdp_interior_page_count
+    if lang not in ("it", "en"):
+        lang = "it"
+    try:
+        if pages <= 0:
+            pages = await asyncio.to_thread(kdp_interior_page_count, lang)
+        pdf_bytes = await asyncio.to_thread(build_kdp_cover, lang, max(24, min(pages, 828)))
+    except Exception as e:
+        logger.exception("KDP cover build failed")
+        raise HTTPException(status_code=500, detail=f"KDP cover build failed: {e}")
+    fname = (
+        "kdp-ciclo-acqua-cover-IT.pdf" if lang == "it"
+        else "kdp-water-cycle-cover-EN.pdf"
+    )
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
 app.include_router(api_router)
 
 app.add_middleware(

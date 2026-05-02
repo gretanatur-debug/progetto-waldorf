@@ -2,9 +2,9 @@ import React from "react";
 import { useI18n } from "../i18n";
 import LanguageToggle from "./LanguageToggle";
 import { pdfUrl } from "../api";
-import { BookOpen, Image as ImageIcon, Download, Heart, Sparkles } from "lucide-react";
+import { BookOpen, Image as ImageIcon, Download, Heart, Sparkles, Printer } from "lucide-react";
 
-export default function CoverPage({ onStart, onGallery, onDiary, sceneCount }) {
+export default function CoverPage({ onStart, onGallery, onDiary, onKdp, sceneCount }) {
   const { t, lang } = useI18n();
 
   return (
@@ -93,6 +93,14 @@ export default function CoverPage({ onStart, onGallery, onDiary, sceneCount }) {
             >
               <Sparkles size={20} />
               {t("seasonalDiary")}
+            </button>
+            <button
+              onClick={onKdp}
+              data-testid="cover-kdp-btn"
+              className="flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#4A3F35] hover:bg-[#3B2E25] text-[#FDFBF7] font-nunito font-bold text-lg transition-all duration-300 hover:scale-[1.02] shadow-[0_4px_20px_rgba(74,63,53,0.25)]"
+            >
+              <Printer size={20} />
+              Pubblica su KDP
             </button>
             <a
               href={pdfUrl(lang)}

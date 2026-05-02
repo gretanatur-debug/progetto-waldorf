@@ -19,3 +19,5 @@ export const pdfUrl = (lang) => `${API}/pdf?lang=${lang}`;
 export const fetchSeasonalDiary = () =>
   api.get("/seasonal-diary").then((r) => r.data);
 export const diaryPdfUrl = (lang) => `${API}/seasonal-diary/pdf?lang=${lang}`;
+export const kdpInteriorUrl = (lang) => `${API}/kdp/interior?lang=${lang}`;
+export const kdpCoverUrl = (lang) => `${API}/kdp/cover?lang=${lang}`;

@@ -357,4 +357,10 @@ OUTLINES = {
 
 
 def get_outline_svg(scene_id: str) -> str | None:
-    return OUTLINES.get(scene_id)
+    if scene_id in OUTLINES:
+        return OUTLINES[scene_id]
+    try:
+        from scene_outlines_extra import EXTRA_OUTLINES
+        return EXTRA_OUTLINES.get(scene_id)
+    except Exception:
+        return None

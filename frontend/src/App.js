@@ -7,6 +7,7 @@ import SceneList from "./components/SceneList";
 import ColoringView from "./components/ColoringView";
 import GalleryView from "./components/GalleryView";
 import SeasonalDiaryView from "./components/SeasonalDiaryView";
+import KdpPublishView from "./components/KdpPublishView";
 
 function AppInner() {
   const [view, setView] = useState("cover"); // cover | scenes | coloring | gallery
@@ -32,6 +33,7 @@ function AppInner() {
         onStart={() => setView("scenes")}
         onGallery={() => setView("gallery")}
         onDiary={() => setView("diary")}
+        onKdp={() => setView("kdp")}
       />
     );
   }
@@ -61,6 +63,9 @@ function AppInner() {
   }
   if (view === "diary") {
     return <SeasonalDiaryView onBack={() => setView("cover")} />;
+  }
+  if (view === "kdp") {
+    return <KdpPublishView onBack={() => setView("cover")} />;
   }
   return null;
 }

@@ -36,17 +36,17 @@ class TestHealth:
         assert r.status_code == 200
         data = r.json()
         assert data.get("message") == "Waldorf Water Cycle API"
-        assert data.get("scenes") == 12
+        assert data.get("scenes") == 32
 
 
 # --- Scenes listing ---
 class TestScenes:
-    def test_list_scenes_returns_12(self, session):
+    def test_list_scenes_returns_32(self, session):
         r = session.get(f"{API}/scenes")
         assert r.status_code == 200
         data = r.json()
         assert isinstance(data, list)
-        assert len(data) == 12
+        assert len(data) == 32
         first = data[0]
         for k in ("id", "order", "title_it", "title_en", "poem_it", "poem_en", "has_watercolor", "default_season"):
             assert k in first, f"missing key {k}"
@@ -60,13 +60,23 @@ class TestScenes:
         assert mapping["07-snow"] == "winter"
         assert mapping["03-rain"] == "autumn"
         assert mapping["02-clouds"] == "spring"
-        # ordering preserved 1..12
+        # ordering preserved 1..32
         orders = [s["order"] for s in data]
         assert orders == sorted(orders)
-        assert orders[0] == 1 and orders[-1] == 12
+        assert orders[0] == 1 and orders[-1] == 32
         # First scene id matches expected
         assert data[0]["id"] == "01-sun-sea"
         assert isinstance(first["has_watercolor"], bool)
+        # New scenes (13..32) must be present with the expected ids
+        ids = {s["id"] for s in data}
+        expected_new = {
+            "13-well", "14-mill", "15-waterfall", "16-droplet", "17-mirror-lake",
+            "18-puddle", "19-shell", "20-paper-boat", "21-ducks", "22-swan",
+            "23-dragonfly", "24-snail", "25-watering", "26-frost", "27-fog",
+            "28-icicle", "29-bubbles", "30-sun-pond", "31-rain-tree", "32-water-flower",
+        }
+        missing = expected_new - ids
+        assert not missing, f"Missing new scene ids: {missing}"
 
     def test_get_outline_valid_scene(self, session):
         r = session.get(f"{API}/scenes/01-sun-sea/outline")
@@ -294,3 +304,122 @@ class TestSeasonalDiary:
         assert "water-cycle-coloring-book.pdf" in cd
         assert r.content[:4] == b"%PDF"
         assert len(r.content) > 1000
+
+
+# --- New scene outlines (13-32) ---
+class TestNewSceneOutlines:
+    @pytest.mark.parametrize("scene_id", [
+        "13-well", "14-mill", "15-waterfall", "16-droplet", "17-mirror-lake",
+        "18-puddle", "19-shell", "20-paper-boat", "21-ducks", "22-swan",
+        "23-dragonfly", "24-snail", "25-watering", "26-frost", "27-fog",
+        "28-icicle", "29-bubbles", "30-sun-pond", "31-rain-tree", "32-water-flower",
+    ])
+    def test_outline_for_new_scene(self, session, scene_id):
+        r = session.get(f"{API}/scenes/{scene_id}/outline")
+        assert r.status_code == 200, f"{scene_id} -> {r.status_code}"
+        assert "image/svg+xml" in r.headers.get("content-type", "")
+        body = r.text
+        assert "<svg" in body
+        # SVG must have meaningful content
+        assert len(body) > 200, f"SVG body too short for {scene_id} ({len(body)} chars)"
+
+
+# --- KDP Publishing endpoints ---
+class TestKDP:
+    def test_kdp_interior_it(self, session):
+        r = session.get(f"{API}/kdp/interior", params={"lang": "it"}, timeout=180)
+        assert r.status_code == 200, r.text[:500]
+        assert "application/pdf" in r.headers.get("content-type", "")
+        cd = r.headers.get("content-disposition", "")
+        assert "kdp-ciclo-acqua-interior-IT.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+        assert len(r.content) > 5000
+
+        # Inspect with pypdf
+        from pypdf import PdfReader
+        import io as _io
+        reader = PdfReader(_io.BytesIO(r.content))
+        page_count = len(reader.pages)
+        # KDP requires even page count, minimum 24
+        assert page_count >= 24, f"page_count={page_count} below KDP min"
+        assert page_count % 2 == 0, f"page_count={page_count} must be EVEN for KDP"
+        # Spec asks for 78 pages
+        assert page_count == 78, f"expected 78 pages, got {page_count}"
+
+        # Mediabox should be 8.75 x 8.75 inches = 630x630 pt (trim 8.5 + bleed 0.125 each side)
+        page0 = reader.pages[0]
+        mb = page0.mediabox
+        w = float(mb.width)
+        h = float(mb.height)
+        assert abs(w - 630.0) < 0.5, f"mediabox width {w} != 630pt (8.75in)"
+        assert abs(h - 630.0) < 0.5, f"mediabox height {h} != 630pt (8.75in)"
+
+    def test_kdp_interior_en(self, session):
+        r = session.get(f"{API}/kdp/interior", params={"lang": "en"}, timeout=180)
+        assert r.status_code == 200, r.text[:500]
+        assert "application/pdf" in r.headers.get("content-type", "")
+        cd = r.headers.get("content-disposition", "")
+        assert "kdp-water-cycle-interior-EN.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+
+        from pypdf import PdfReader
+        import io as _io
+        reader = PdfReader(_io.BytesIO(r.content))
+        page_count = len(reader.pages)
+        assert page_count == 78
+        assert page_count % 2 == 0
+        mb = reader.pages[0].mediabox
+        assert abs(float(mb.width) - 630.0) < 0.5
+        assert abs(float(mb.height) - 630.0) < 0.5
+
+    def test_kdp_cover_it(self, session):
+        r = session.get(f"{API}/kdp/cover", params={"lang": "it"}, timeout=120)
+        assert r.status_code == 200, r.text[:500]
+        assert "application/pdf" in r.headers.get("content-type", "")
+        cd = r.headers.get("content-disposition", "")
+        assert "kdp-ciclo-acqua-cover-IT.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+
+        from pypdf import PdfReader
+        import io as _io
+        reader = PdfReader(_io.BytesIO(r.content))
+        # Cover must be a single page combined panel
+        assert len(reader.pages) == 1
+        mb = reader.pages[0].mediabox
+        w = float(mb.width)
+        h = float(mb.height)
+        # Height: 8.75" = 630pt
+        assert abs(h - 630.0) < 0.5, f"cover height {h} != 630pt"
+        # Width: ~17.6" = ~1267pt (back 8.625 + spine 0.176 + front 8.625 + ... but spec says ~17.6)
+        # Allow tolerance: between 17 and 18 inches
+        assert 17 * 72 <= w <= 18 * 72, f"cover width {w}pt outside expected ~17.6in range"
+
+    def test_kdp_cover_en(self, session):
+        r = session.get(f"{API}/kdp/cover", params={"lang": "en"}, timeout=120)
+        assert r.status_code == 200, r.text[:500]
+        cd = r.headers.get("content-disposition", "")
+        assert "kdp-water-cycle-cover-EN.pdf" in cd
+        assert r.content[:4] == b"%PDF"
+        from pypdf import PdfReader
+        import io as _io
+        reader = PdfReader(_io.BytesIO(r.content))
+        assert len(reader.pages) == 1
+        mb = reader.pages[0].mediabox
+        assert abs(float(mb.height) - 630.0) < 0.5
+
+    def test_kdp_cover_custom_pages(self, session):
+        # Default cover spine width
+        r1 = session.get(f"{API}/kdp/cover", params={"lang": "it"}, timeout=120)
+        assert r1.status_code == 200
+        from pypdf import PdfReader
+        import io as _io
+        w_default = float(PdfReader(_io.BytesIO(r1.content)).pages[0].mediabox.width)
+
+        # Custom pages=100 should give a wider spine -> wider total
+        r2 = session.get(f"{API}/kdp/cover", params={"lang": "it", "pages": 100}, timeout=120)
+        assert r2.status_code == 200
+        w_100 = float(PdfReader(_io.BytesIO(r2.content)).pages[0].mediabox.width)
+        # 100 pages > 78 pages, so spine is wider, so cover is wider
+        assert w_100 > w_default, (
+            f"100-page cover ({w_100}pt) should be wider than default ({w_default}pt)"
+        )

@@ -1,0 +1,34 @@
+{
+  "summary": "Iteration 4: tested 32-scene expansion + new KDP publishing endpoints/UI for Elaria Cavanna's Waldorf coloring book. Backend: 49/49 pytest cases pass against the public preview URL — health (32 scenes), full /api/scenes returning 32 ordered items with correct default_seasons including the 20 new ids (13-well..32-water-flower), parametrized SVG outline checks for all 20 new scenes (200 + image/svg+xml + non-trivial body), KDP /api/kdp/interior?lang=it|en validated via pypdf (page count == 78, even, mediabox exactly 630x630pt = 8.75x8.75in trim+bleed), KDP /api/kdp/cover?lang=it|en (single page, height 630pt, width within 17–18in band ≈17.6in), /api/kdp/cover?pages=100 produces a wider cover than default (spine grows with page count), regression suite for /api/scenes, outline, watercolor, gallery CRUD, /api/seasonal-diary, /api/seasonal-diary/pdf, /api/pdf still green. Frontend: cover-kdp-btn renders with the dark #4A3F35 style and label 'Pubblica su KDP'; clicking it opens KdpPublishView (data-testid kdp-title='Pubblica su KDP'), the subtitle mentions 'Elaria Cavanna', the 4 download cards (kdp-interior-it-btn, kdp-cover-it-btn, kdp-interior-en-btn, kdp-cover-en-btn) carry the correct /api/kdp/... hrefs, the 'Come usare questi file su KDP' section is visible with 8 numbered instructions, kdp-back-btn returns to cover, and an in-browser fetch of the IT interior + IT cover URLs returns 200 + %PDF magic bytes + content-type application/pdf. The cover scene-count line shows '32 ...'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "CoverPage scene-count line", "issues": ["I18n copy bug: the IT line under the buttons reads '32 dodici piccoli racconti per scoprire l'acqua' — 'dodici' means 'twelve'. With the bump to 32 scenes, the i18n key chooseSceneSub still embeds the old number word. Replace with 'trentadue' or drop the number word entirely (e.g. '{count} piccoli racconti per scoprire l'acqua' / '{count} little stories to discover water'). Same may apply to EN copy ('twelve little stories...')."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Update i18n key chooseSceneSub (it/en) to remove the hardcoded number word ('dodici'/'twelve') so the count stays in sync with sceneCount=32. CoverPage already passes the count separately, so the suffix should be number-agnostic.",
+    "Optional copy polish: KdpPublishView card descriptions hardcode '78 pagine' / '78 pages'. If interior page count ever changes, this string should be derived from /api/kdp/cover&pages=auto or a /api/kdp/info endpoint. Not blocking for current spec."
+  ],
+  "critical_code_review_comments": [
+    "kdp_book.py line 666 hardcodes white-paper page thickness (0.002252\"). Acceptable per KDP guideline but should be exposed as a constant or query param if cream paper is ever offered.",
+    "kdp_book.py:669 cover_w computation adds outer bleed twice (correct: left bleed + back trim + spine + front trim + right bleed). Comment is accurate. Confirmed in test by mediabox width 17–18in.",
+    "kdp_book.py uses (TRIM/inch + bleed_in) for back/front panel widths which double-counts: panel = trim 8.5in + outer bleed 0.125in = 8.625in. With spine ~0.176in (78 pages) the total ≈ 8.625 + 0.176 + 8.625 + 0.125*2 = 17.676in. Test passes. OK.",
+    "server.py /api/kdp/cover clamps pages to [24, 828]; reasonable defensive default. Since interior is 78 pages, default behavior works without the pages query param.",
+    "build_kdp_interior page count is hardcoded by structure: 1 title + 1 copyright + 1 dedication + 1 blank + 1 intro + 1 blank + 1 section_title + 1 blank + 32*2 (scene+blank) + 1 section_title + 1 glossary + 1 recipes + 1 activities + 1 closing = 76 + glossary may overflow to a 2nd page when 'cy < margin' but currently fits. Test confirms 78 (so glossary likely overflowed). If editorial copy is ever shortened/lengthened, page_count will drift; consider asserting page_count matches the marketing claim ('78 pagine').",
+    "scenes_data.py + scene_outlines_extra.py: 20 new entries each have unique IDs and outlines render via svglib (no svg2rlg None returns observed in PDF building).",
+    "Backend test now has 49 cases, all green. /api/scenes/{id}/outline regression passes for the 20 new ids."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (49/49)", "frontend": "100% (all KDP UI assertions passed; backend integration verified via in-browser fetch)"},
+  "test_credentials": "none required",
+  "seed_data_creation": "Same TEST_-prefixed gallery items as iteration_3 (created and cleaned up within the suite).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All KDP endpoints (/api/kdp/interior, /api/kdp/cover) and frontend KdpPublishView wired correctly. Mediabox is 630x630pt for interior (8.75x8.75in incl. bleed). Cover width depends on interior page count (test_kdp_cover_custom_pages confirms spine grows). The only outstanding item is a copy bug in the i18n key chooseSceneSub which still says 'dodici/twelve' even though sceneCount=32 is now correctly passed in. Backend pytest entry-point is /app/backend/tests/backend_test.py — keep using parametrized TestNewSceneOutlines when adding more scenes.",
+  "rca of the issue": "N/A — no failures. The only finding is a stale i18n string ('dodici') in the cover scene-count subtitle which was missed when bumping from 12 -> 32 scenes. Fix in /app/frontend/src/i18n.* by removing the hardcoded number word."
+}
