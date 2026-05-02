@@ -1,65 +1,57 @@
 # PRD — Libretto da Colorare Waldorf · Il Ciclo dell'Acqua
 
 ## Original Problem Statement
-> Libretto da colorare Waldorf per bambini 4-8 anni: il ciclo dell'acqua illustrato con immagini morbide ispirate alla pedagogia Steiner. Natura, stagioni, gocce, nuvole e ruscelli da colorare.
+> Libretto da colorare Waldorf per bambini 4-8 anni: il ciclo dell'acqua illustrato con immagini morbide ispirate alla pedagogia Steiner.
+>
+> **Goal evoluto**: l'utente Elaria Cavanna vuole pubblicare libri da colorare nella nicchia Waldorf su **Amazon KDP**.
 
-## User Choices (raccolte all'avvio)
-- Formato: **App web interattiva** + **PDF stampabile**
-- Illustrazioni: **AI Gemini Nano Banana** (acquerello Waldorf) come anteprima; line-art SVG come base coloring
-- Contenuto: **Set esteso 12 scene** con stagioni e animaletti
-- Lingua: **IT/EN multilingua**
-- Extra: **Filastrocche Waldorf** per ogni scena + **Galleria** disegni dei bambini
+## User
+- **Elaria Cavanna** — autrice/illustratrice, target nicchia Waldorf su Amazon KDP
 
-## User Personas
-- **Bambino 4-8 anni** — colora intuitivamente con tap/tocco, palette colori naturali
-- **Genitore / maestra Waldorf** — sceglie scene, scarica PDF, salva i disegni nella galleria
-- **Educatore Steiner** — apprezza l'estetica fatta a mano, le filastrocche, le stagioni
+## User Choices
+- Formato: **8.5 × 8.5"** (KDP square)
+- Edizioni: **due libri separati** IT + EN, stessa collana "I Libretti Waldorf / The Waldorf Coloring Books"
+- 32 scene del ciclo dell'acqua + filastrocche bilingue
+- Contenuto editoriale: dedica, intro per genitori/maestre, glossario Waldorf, ricette stagionali, attività con l'acqua
+- Cover KDP-ready (fronte + dorso + retro, dorso calcolato sul page count reale)
 
 ## Architettura
-- Backend: FastAPI + MongoDB (`gallery` collection per i disegni salvati)
-- Frontend: React + Tailwind + Lucide; HTML5 Canvas con flood-fill, brush morbido, undo/redo
-- AI: emergentintegrations + EMERGENT_LLM_KEY → Gemini Nano Banana (gemini-3.1-flash-image-preview)
-- PDF: reportlab + svglib (libcairo) per embeddare gli outline SVG
-- i18n: context React + localStorage (chiave `waldorf-lang`)
+- **Backend FastAPI + MongoDB**:
+  - Endpoint web app: scenes, outline, watercolor (Gemini Nano Banana via EMERGENT_LLM_KEY), gallery CRUD, PDF base, seasonal-diary
+  - Endpoint **KDP**: `/api/kdp/interior?lang=it|en` e `/api/kdp/cover?lang=it|en[&pages=N]`
+  - 32 SVG line-art outline (in `scene_outlines.py` + `scene_outlines_extra.py`)
+  - Modulo `kdp_book.py` con costruzione PDF print-ready 8.5x8.5" + bleed 0.125", 78 pagine pari, contenuti editoriali completi, cover combinata con dorso dinamico
+- **Frontend React**:
+  - Cover, SceneList (32 scene), ColoringView (canvas + filastrocca + watercolor preview + selettore stagione)
+  - GalleryView, SeasonalDiaryView, **KdpPublishView** (4 download + istruzioni passo-passo per Amazon KDP)
+  - i18n IT/EN persistente (localStorage)
 
-## Core Requirements (statici)
-- 12 scene del ciclo dell'acqua (sole/mare, nuvole, pioggia, ruscello, fiume, stagno, neve, rugiada, arcobaleno, rana, pesce, ciclo completo)
-- Ogni scena = SVG outline + filastrocca IT/EN + prompt AI
-- Canvas con: pennello morbido, secchiello con flood-fill che rispetta i contorni, gomma, 4 spessori, 12 colori palette Waldorf, undo/redo, pulisci tutto, salva
-- Anteprima acquerello AI generata on-demand in background task
-- Galleria disegni con miniature, nome bambino, eliminazione
-- Download PDF libretto stampabile in IT/EN
-
-## What's been implemented (2026-01)
-- ✅ Backend FastAPI con 14 endpoint API (scenes, outline, watercolor, generate-watercolor, gallery CRUD, PDF, seasonal-diary, seasonal-diary/pdf)
-- ✅ 12 scene con SVG outline hand-crafted in stile Waldorf
-- ✅ Filastrocche Waldorf originali bilingue IT/EN per tutte le scene
-- ✅ Integrazione Gemini Nano Banana via EMERGENT_LLM_KEY (background task, non bloccante)
-- ✅ Cover page con titolo Merienda, palette terra, IT/EN toggle, 4 CTA (Inizia/Galleria/Diario/PDF)
-- ✅ SceneList con grid responsive di 12 carte e anteprima outline
-- ✅ ColoringView con canvas + palette + tools + poem panel + anteprima acquerello + **selettore stagione**
-- ✅ Canvas: pennello morbido, flood-fill che rispetta gli outline, gomma, 4 size, undo/redo, clear
-- ✅ Save artwork → MongoDB (base64 PNG composto canvas+overlay) **con tag stagione**
-- ✅ Galleria con miniature, nome bambino, **badge stagione**, delete
-- ✅ Download PDF stampabile (reportlab+svglib, A4, copertina + 12 pagine outline+filastrocca)
-- ✅ **Diario Stagionale**: 4 carte stagione (Primavera/Estate/Autunno/Inverno) con palette dedicata, conteggio disegni e miniature, link "Scarica il Ricordo" → PDF annuale con tutti i disegni del bambino raggruppati per stagione
-- ✅ Default season hint per ogni scena (es. neve→inverno, sole/mare→estate)
-- ✅ i18n IT/EN con persistenza localStorage
+## What's been implemented (gen-2026)
+- ✅ 32 scene del ciclo dell'acqua con SVG outline hand-crafted Waldorf-style
+- ✅ Filastrocche bilingue IT/EN per tutte e 32 le scene
+- ✅ Web app interattiva: canvas, palette, brush/fill/eraser, undo/redo, save, galleria
+- ✅ Anteprima acquerello AI Gemini Nano Banana (background task)
+- ✅ Diario Stagionale (4 stagioni, PDF ricordo annuale)
+- ✅ **KDP interior PDF** 8.5x8.5" + bleed, 78 pagine pari, generato per IT e EN
+- ✅ **KDP cover PDF** combinata (back + spine + front), dorso calcolato auto sul page count
+- ✅ Contenuti editoriali: dedica, intro, glossario, 4 ricette stagionali, 6 attività con l'acqua
+- ✅ Pagina KdpPublishView con 4 download diretti + 8 step di istruzioni Amazon KDP
 - ✅ Estetica Waldorf: Merienda + Nunito, palette beeswax/lana/acquerello, NO AI-slop
-- ✅ Backend testing: 24/24 pass (100%)
-- ✅ Frontend testing: tutte le assertion pass (100%)
+- ✅ Test: backend **49/49** pass + frontend tutti verdi (100%)
 
 ## Backlog (P1/P2)
-- **P1** — Cache-busting su anteprime outline dopo rigenerazione AI
-- **P1** — Stato di errore nella generazione watercolor (oggi swallow nel logger)
-- **P2** — Routing URL profondo (refresh torna sempre alla copertina)
-- **P2** — Validazione MIME/PNG signature per `image_data` salvato in galleria
-- **P2** — Pre-generazione batch dei 12 acquerelli AI all'avvio (lazy oggi)
-- **P2** — Modalità "lettura" con musica dolce di sottofondo
-- **P3** — Esportazione singolo disegno colorato come PDF
-- **P3** — Account multipli per più bambini
+- **P1** — Sostituire la cover con illustrazione acquerello dipinta a mano (commissionata o generata mirata) per maggior appeal Amazon
+- **P1** — Aggiungere endpoint `/api/kdp/info` con metadati live (page count, spine width) così la UI non ha numeri hardcoded
+- **P2** — Pagina con tabella scena→stagione (per lettore adulto, prima del glossario)
+- **P2** — Cover con illustrazione personalizzabile (upload da utente)
+- **P2** — Esportazione PDF singolo disegno colorato dal canvas
+- **P3** — Versione 2 del libretto (collana): "I Quattro Elementi", "L'Anno e le sue Feste"
+- **P3** — Quaderno bambino: PDF stampabile delle proprie creazioni con dedica per i nonni
 
 ## Next Action Items
-- [ ] Validare il flusso AI watercolor end-to-end con quota Gemini effettiva
-- [ ] Migliorare gestione errori AI (status persistente in DB)
-- [ ] Aggiungere meta tag SEO + favicon Waldorf
+- [ ] Elaria scarica i 4 PDF e li carica su kdp.amazon.com → pubblica il libro
+- [ ] (opzionale) Far disegnare a mano una copertina più ricca da illustratrice Waldorf
+- [ ] Validare il print proof Amazon KDP (proof copy fisica) prima di rendere il libro live
+
+## Test Credentials
+Nessuno — l'app non ha autenticazione utente.
